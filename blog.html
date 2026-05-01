@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yesshvi's Blog</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #f5f5f0; color: #1a1a1a; font-family: 'Inter', sans-serif; }
+    nav { background: white; border-bottom: 1px solid #e5e5e5; padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .logo { font-family: 'Merriweather', serif; font-size: 1.2rem; }
+    .nav-right { display: flex; gap: 16px; align-items: center; }
+    .nav-right a { text-decoration: none; color: #555; font-size: 0.9rem; }
+    .btn { background: #1a1a1a; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .btn:hover { background: #333; }
+    .hero { background: white; padding: 48px 32px 28px; text-align: center; border-bottom: 1px solid #e5e5e5; }
+    .hero h1 { font-family: 'Merriweather', serif; font-size: 2.2rem; margin-bottom: 8px; }
+    .hero p { color: #666; margin-bottom: 20px; }
+    .search-wrap { max-width: 460px; margin: 0 auto; position: relative; }
+    .search-wrap input { width: 100%; padding: 11px 16px 11px 38px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.9rem; font-family: 'Inter', sans-serif; outline: none; background: #f9f9f9; }
+    .search-wrap input:focus { border-color: #1a1a1a; background: white; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #999; }
+    .tags-bar { display: flex; gap: 8px; justify-content: center; padding: 18px 32px; flex-wrap: wrap; background: white; border-bottom: 1px solid #e5e5e5; }
+    .tag { padding: 5px 14px; border-radius: 20px; font-size: 0.82rem; cursor: pointer; border: 1px solid #ddd; background: white; color: #555; transition: all 0.15s; }
+    .tag:hover { border-color: #1a1a1a; color: #1a1a1a; }
+    .tag.active { background: #1a1a1a; color: white; border-color: #1a1a1a; }
+    main { max-width: 760px; margin: 28px auto; padding: 0 24px; }
+    .post-count { font-size: 0.85rem; color: #888; margin-bottom: 18px; }
+    .card { background: white; border: 1px solid #e5e5e5; border-radius: 10px; padding: 22px 24px; margin-bottom: 14px; transition: box-shadow 0.2s; }
+    .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .card h2 { font-family: 'Merriweather', serif; font-size: 1.02rem; font-weight: 700; line-height: 1.5; margin-bottom: 7px; }
+    .card p { font-size: 0.87rem; color: #666; line-height: 1.65; }
+    .badge { white-space: nowrap; padding: 3px 10px; border-radius: 4px; font-size: 0.72rem; font-weight: 600; background: #f0f0f0; color: #555; }
+    .badge.frontend { background: #e8f4ff; color: #2563eb; }
+    .badge.webdev { background: #e8fff4; color: #16a34a; }
+    .badge.ds { background: #fff8e8; color: #d97706; }
+    .badge.bca { background: #f5e8ff; color: #9333ea; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid #f0f0f0; flex-wrap: wrap; gap: 8px; }
+    .author { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #555; }
+    .avatar { width: 26px; height: 26px; border-radius: 50%; background: #1a1a1a; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 600; }
+    .card-actions { display: flex; align-items: center; gap: 10px; }
+    .action-btn { background: none; border: none; cursor: pointer; font-size: 0.82rem; color: #888; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 4px; transition: all 0.15s; font-family: 'Inter', sans-serif; }
+    .action-btn:hover { background: #f5f5f5; color: #333; }
+    .action-btn.liked { color: #e53e3e; }
+    .read-more { background: none; border: 1px solid #ddd; border-radius: 6px; padding: 5px 12px; font-size: 0.8rem; cursor: pointer; color: #333; font-family: 'Inter', sans-serif; transition: all 0.15s; }
+    .read-more:hover { background: #1a1a1a; color: white; border-color: #1a1a1a; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; justify-content: center; align-items: center; padding: 24px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: white; border-radius: 12px; max-width: 580px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 30px; }
+    .modal-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .modal h2 { font-family: 'Merriweather', serif; font-size: 1.2rem; line-height: 1.4; flex: 1; padding-right: 16px; }
+    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #888; flex-shrink: 0; }
+    .modal-body { color: #444; line-height: 1.8; font-size: 0.9rem; margin-bottom: 24px; }
+    .comments-section { border-top: 1px solid #eee; padding-top: 18px; }
+    .comments-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 12px; color: #333; }
+    .comment { background: #f9f9f9; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-size: 0.84rem; color: #444; }
+    .comment strong { color: #1a1a1a; display: block; margin-bottom: 2px; font-size: 0.8rem; }
+    .comment-input { display: flex; gap: 8px; margin-top: 12px; }
+    .comment-input input { flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.84rem; font-family: 'Inter', sans-serif; outline: none; }
+    .comment-input input:focus { border-color: #1a1a1a; }
+    .comment-input button { background: #1a1a1a; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .hidden { display: none; }
+    footer { text-align: center; padding: 28px; color: #aaa; font-size: 0.82rem; border-top: 1px solid #e5e5e5; margin-top: 24px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Yesshvi's Blog</div>
+  <div class="nav-right">
+    <a href="#">Home</a>
+    <a href="#">About</a>
+    <button class="btn">+ New Post</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Latest Posts ✍️</h1>
+  <p>Notes, lectures & guides for BCA students</p>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search" placeholder="Search by title..." oninput="filterPosts()"/>
+  </div>
+</div>
+
+<div class="tags-bar">
+  <div class="tag active" onclick="filterTag('all',this)">All</div>
+  <div class="tag" onclick="filterTag('frontend',this)">Frontend</div>
+  <div class="tag" onclick="filterTag('bca',this)">BCA Sem 2</div>
+  <div class="tag" onclick="filterTag('ds',this)">Data Structures</div>
+  <div class="tag" onclick="filterTag('webdev',this)">Web Dev</div>
+</div>
+
+<main>
+  <p class="post-count" id="count">6 articles found</p>
+  <div id="posts">
+
+    <div class="card" data-tag="frontend">
+      <div class="card-header">
+        <div><h2>Lecture 1: Introduction to HTML — The Skeleton of the Web</h2><p>HTML stands for HyperText Markup Language. It is the standard language used to create and structure content on the web...</p></div>
+        <span class="badge frontend">FRONTEND</span>
+      </div>
+      <div class="card-footer">
+        <div class="author"><div class="avatar">YE</div> Yesshvi · 1 min read</div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="toggleLike(this)">♡ <span>12</span></button>
+          <button class="action-btn" onclick="openModal(0)">💬 <span>3</span></button>
+          <button class="read-more" onclick="openModal(0)">Read more →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tag="frontend">
+      <div class="card-header">
+        <div><h2>Lecture 2: CSS Basics — Styling Your Web Pages</h2><p>CSS stands for Cascading Style Sheets. It controls the visual presentation of HTML elements — colors, fonts, spacing and layout...</p></div>
+        <span class="badge frontend">FRONTEND</span>
+      </div>
+      <div class="card-footer">
+        <div class="author"><div class="avatar">YE</div> Yesshvi · 1 min read</div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="toggleLike(this)">♡ <span>8</span></button>
+          <button class="action-btn" onclick="openModal(1)">💬 <span>1</span></button>
+          <button class="read-more" onclick="openModal(1)">Read more →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tag="frontend">
+      <div class="card-header">
+        <div><h2>Lecture 3: CSS Flexbox — Modern Layout Made Easy</h2><p>Before Flexbox, laying out elements side by side required floats and hacks. Flexbox is a one-dimensional layout system...</p></div>
+        <span class="badge frontend">FRONTEND</span>
+      </div>
+      <div class="card-footer">
+        <div class="author"><div class="avatar">YE</div> Yesshvi · 2 min read</div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="toggleLike(this)">♡ <span>15</span></button>
+          <button class="action-btn" onclick="openModal(2)">💬 <span>5</span></button>
+          <button class="read-more" onclick="openModal(2)">Read more →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tag="webdev">
+      <div class="card-header">
+        <div><h2>Lecture 4: JavaScript — Making Pages Interactive</h2><p>JavaScript brings life to your web pages. Learn variables, functions, events, and DOM manipulation to respond to user actions...</p></div>
+        <span class="badge webdev">WEB DEV</span>
+      </div>
+      <div class="card-footer">
+        <div class="author"><div class="avatar">YE</div> Yesshvi · 3 min read</div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="toggleLike(this)">♡ <span>20</span></button>
+          <button class="action-btn" onclick="openModal(3)">💬 <span>7</span></button>
+          <button class="read-more" onclick="openModal(3)">Read more →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tag="ds">
+      <div class="card-header">
+        <div><h2>Lecture 5: Data Structures — Arrays and Linked Lists</h2><p>Arrays vs Linked Lists — when to use which, and how they differ in memory usage and performance...</p></div>
+        <span class="badge ds">DATA STRUCTURES</span>
+      </div>
+      <div class="card-footer">
+        <div class="author"><div class="avatar">YE</div> Yesshvi · 2 min read</div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="toggleLike(this)">♡ <span>6</span></button>
+          <button class="action-btn" onclick="openModal(4)">💬 <span>2</span></button>
+          <button class="read-more" onclick="openModal(4)">Read more →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-tag="bca">
+      <div class="card-header">
+        <div><h2>BCA Sem 2 — Complete Study Guide</h2><p>Everything you need for BCA Semester 2. Covers all subjects with notes, tips, and practice questions to ace your exams...</p></div>
+        <span class="badge bca">BCA SEM 2</span>
+      </div>
+      <div class="card-footer">
+        <div class="author"><div class="avatar">YE</div> Yesshvi · 5 min read</div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="toggleLike(this)">♡ <span>34</span></button>
+          <button class="action-btn" onclick="openModal(5)">💬 <span>9</span></button>
+          <button class="read-more" onclick="openModal(5)">Read more →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>Made with ❤️ by Yesshvi · 2026</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-top">
+      <h2 id="modal-title"></h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p class="modal-body" id="modal-body"></p>
+    <div class="comments-section">
+      <p class="comments-title" id="comments-title">Comments (0)</p>
+      <div id="modal-comments"></div>
+      <div class="comment-input">
+        <input type="text" id="comment-box" placeholder="Write a comment..."/>
+        <button onclick="addComment()">Post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const posts = [
+    { title: "Lecture 1: Introduction to HTML — The Skeleton of the Web", body: "HTML stands for HyperText Markup Language. It is the standard language used to create and structure content on the web. HTML uses elements represented by tags like h1, p, div, and a to define the structure. Every webpage you visit is built on HTML as its foundation. HTML5 is the latest version and supports multimedia, semantic tags, and much more.", comments: ["Great intro!", "Very helpful for beginners", "Love the simple explanation"] },
+    { title: "Lecture 2: CSS Basics — Styling Your Web Pages", body: "CSS stands for Cascading Style Sheets. It controls the visual presentation of HTML elements — colors, fonts, spacing, and layout. CSS works by selecting HTML elements and applying styles. You can write CSS inline, in a style tag, or in a separate .css file. CSS3 introduced animations, transitions, flexbox, and grid.", comments: ["CSS is so powerful!"] },
+    { title: "Lecture 3: CSS Flexbox — Modern Layout Made Easy", body: "Flexbox is a one-dimensional layout model that makes it easy to design flexible and responsive layouts. With display: flex, child elements become flex items. You can control direction, alignment, wrapping, and spacing using justify-content, align-items, flex-wrap, and gap.", comments: ["Flexbox changed my life!", "Finally understand this", "Great examples", "Can you add a grid tutorial?", "Super useful"] },
+    { title: "Lecture 4: JavaScript — Making Pages Interactive", body: "JavaScript is a programming language that runs in the browser. It allows you to manipulate HTML and CSS, respond to user events, fetch data from APIs, and build complex applications. Key concepts include variables, functions, arrays, objects, events, and the DOM.", comments: ["JS is tough but worth it", "Great explanation", "Can we get a React tutorial next?", "Very clear", "Love this blog", "ES6 syntax please!", "Thanks Yesshvi"] },
+    { title: "Lecture 5: Data Structures — Arrays and Linked Lists", body: "Arrays store elements in contiguous memory and allow O(1) access by index. Linked Lists store elements as nodes where each node points to the next. Arrays are better for random access, Linked Lists are better for frequent insertions and deletions.", comments: ["This helped me understand pointers", "Great comparison"] },
+    { title: "BCA Sem 2 — Complete Study Guide", body: "BCA Semester 2 covers Data Structures, Mathematics, Web Technology, and Communication Skills. Key topics include sorting algorithms, stacks and queues, HTML/CSS/JS basics, and discrete mathematics. Practice past papers, make short notes, and focus on understanding concepts rather than memorizing.", comments: ["Exactly what I needed!", "Sharing with my whole class", "God bless you", "So helpful before exams", "Please make one for Sem 3!", "Thank you so much!", "Downloaded this", "Bookmarked", "Amazing"] }
+  ];
+
+  let currentModal = 0;
+  let activeTag = 'all';
+
+  function filterTag(tag, el) {
+    activeTag = tag;
+    document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    filterPosts();
+  }
+
+  function filterPosts() {
+    const query = document.getElementById('search').value.toLowerCase();
+    const cards = document.querySelectorAll('.card');
+    let count = 0;
+    cards.forEach(card => {
+      const title = card.querySelector('h2').textContent.toLowerCase();
+      const tag = card.dataset.tag;
+      const show = title.includes(query) && (activeTag === 'all' || tag === activeTag);
+      card.classList.toggle('hidden', !show);
+      if (show) count++;
+    });
+    document.getElementById('count').textContent = count + ' articles found';
+  }
+
+  function toggleLike(btn) {
+    const span = btn.querySelector('span');
+    const liked = btn.classList.toggle('liked');
+    const count = parseInt(span.textContent) + (liked ? 1 : -1);
+    btn.innerHTML = (liked ? '❤️ ' : '♡ ') + '<span>' + count + '</span>';
+    if (liked) btn.classList.add('liked'); else btn.classList.remove('liked');
+  }
+
+  function openModal(index) {
+    currentModal = index;
+    const post = posts[index];
+    document.getElementById('modal-title').textContent = post.title;
+    document.getElementById('modal-body').textContent = post.body;
+    renderComments();
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function renderComments() {
+    const post = posts[currentModal];
+    document.getElementById('comments-title').textContent = `Comments (${post.comments.length})`;
+    document.getElementById('modal-comments').innerHTML = post.comments.map(c => `<div class="comment"><strong>Reader</strong>${c}</div>`).join('');
+  }
+
+  function addComment() {
+    const input = document.getElementById('comment-box');
+    const text = input.value.trim();
+    if (!text) return;
+    posts[currentModal].comments.push(text);
+    renderComments();
+    input.value = '';
+    const cards = document.querySelectorAll('.card');
+    const btns = cards[currentModal].querySelectorAll('.action-btn');
+    btns[1].querySelector('span').textContent = posts[currentModal].comments.length;
+  }
+
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+  function closeModalOutside(e) { if (e.target.id === 'modal') closeModal(); }
+</script>
+</body>
+</html>
